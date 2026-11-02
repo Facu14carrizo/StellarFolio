@@ -150,7 +150,7 @@ const year = new Date().getFullYear();
   .clip span::after { content: attr(data-text); position: absolute; left: 0; top: 100%; color: #fff; }
   .cols a:hover .clip span, .cols a:focus-visible .clip span { translate: 0 -100%; }
   /* round icon buttons; the glyph lifts and brightens on hover */
-  .icons { display: grid; gap: 10px; justify-items: start; }
+  .icons { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
   .cols .icons a {
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .08); color: #fff;
@@ -181,9 +181,17 @@ const year = new Date().getFullYear();
   .base { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: 12px; }
 
   @media (max-width: 860px) {
-    .outro { min-height: 680px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-    .cols { grid-template-columns: 1fr 1fr; row-gap: 24px; }
-    .cols > :last-child { grid-column: 1 / -1; }
+    .outro { min-height: 640px; padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+    .cols {
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 20px 24px;
+    }
+    .icons {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cols .icons a:hover, .cols .icons a:focus-visible { translate: 0 -3px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .name span { opacity: 1; translate: 0; transition: none; }
