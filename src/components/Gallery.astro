@@ -13,7 +13,7 @@ const tiles: { alt: string; area: string; src: string; pos?: string; i: number; 
   { alt: t('Patagonia Argentina', 'Patagonia Argentina'), area: 'h', src: '/gallery/patagonia-lago.jpg', pos: 'center 40%', i: 3 },
   { alt: t('Facundo — Glaciar', 'Facundo — Glacier expedition'), area: 'j', src: '/gallery/chaleco-salvavidas.jpg', pos: 'center 25%', i: 4 },
   { alt: t('Wave Barber System', 'Wave Barber System'), area: 'b', src: '/projects/wave-barber.png', pos: 'center center', i: 5, cap: false },
-  { alt: t('SubUrban Store E-Commerce', 'SubUrban Store E-Commerce'), area: 'd', src: '/projects/SubUrban.png', pos: 'center top', i: 6 },
+  { alt: 'Coronel & Asociados', area: 'd', src: '/projects/CoronelyAsociados.png', pos: 'center top', i: 6 },
 ];
 const PAPER_URL = 'https://rte.espol.edu.ec/index.php/tecnologica/es/article/view/1595';
 
@@ -45,11 +45,9 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
       ))}
       <a class="tile envoy" style="grid-area:e;--i:0" href={ENVOY_URL} target="_blank" rel="noopener">
         <i class="edge" aria-hidden="true"></i>
-        <i class="seal" aria-hidden="true"></i>
         <div class="top">
-          <i class="mark itu" role="img" aria-label={t('Unión Internacional de Telecomunicaciones', 'International Telecommunication Union')}></i>
+          <span>ITU · UN</span>
           <i class="rule" aria-hidden="true"></i>
-          <i class="mark un" role="img" aria-label={t('Naciones Unidas', 'United Nations')}></i>
           <span>Generation<br />Connect</span>
         </div>
         <div class="body">
@@ -59,9 +57,8 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
       </a>
       <a class="tile paper" style="grid-area:c;--i:3" href={PAPER_URL} target="_blank" rel="noopener">
         <i class="glow" aria-hidden="true"></i>
-        <i class="stamp" aria-hidden="true"></i>
         <div class="top">
-          <i class="mark espol" role="img" aria-label="Tecnología"></i>
+          <span>ESPOL</span>
           <i class="rule" aria-hidden="true"></i>
           <span>Desarrollo<br />Full-Stack</span>
         </div>
@@ -176,16 +173,6 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
     display: flex; flex-direction: column; justify-content: space-between;
     padding: clamp(14px, 6cqh, 28px) clamp(16px, 3cqi, 32px); color: var(--ink); text-decoration: none;
   }
-  .mark { display: block; background: currentColor; mask: var(--src) center / contain no-repeat; }
-  .itu { --src: url(/gallery/itu.svg); height: clamp(26px, 20cqh, 48px); aspect-ratio: 170 / 200; color: var(--cyan); }
-  .un { --src: url(/gallery/un.svg); height: clamp(20px, 15cqh, 36px); aspect-ratio: 470 / 400; color: var(--ink); }
-  .seal {
-    --src: url(/gallery/un.svg); position: absolute; right: -12%; top: 50%; height: 135%; aspect-ratio: 470 / 400; translate: 0 -50%;
-    background: rgba(92, 200, 240, .2);
-    mask: var(--src) center / contain no-repeat;
-    transition: scale 1.4s cubic-bezier(.2, .7, .2, 1), opacity .8s; opacity: .85;
-  }
-  .envoy:hover .seal { scale: 1.04; opacity: 1; }
 
   .envoy .top { position: relative; display: flex; gap: clamp(12px, 1.2vw, 18px); align-items: center; font: 300 10px / 1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 217, 177, .65); }
   .envoy .rule { width: 1px; align-self: stretch; background: rgba(243, 217, 177, .25); }
@@ -251,15 +238,7 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
     animation: drift 18s ease-in-out infinite alternate;
   }
   @keyframes drift { to { translate: -6% 4%; rotate: 8deg; } }
-  .mark.espol { --src: url(/gallery/espol-logo.png); height: clamp(18px, 9cqh, 34px); aspect-ratio: 1999 / 811; color: var(--gold); }
   .paper .rule { width: 1px; align-self: stretch; background: rgba(243, 217, 177, .25); }
-  .paper .stamp {
-    --src: url(/gallery/espol.svg); position: absolute; right: -18%; bottom: -30%; height: 120%; aspect-ratio: 1;
-    background: rgba(242, 183, 5, .1); mask: var(--src) center / contain no-repeat;
-    animation: spin 90s linear infinite; transition: background .6s;
-  }
-  @keyframes spin { to { rotate: 360deg; } }
-  .paper:hover .stamp { background: rgba(242, 183, 5, .18); }
   .paper::after { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
   .paper .top { position: relative; display: flex; gap: clamp(12px, 1.2vw, 18px); align-items: center; font: 700 10px / 1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
   .paper .body { position: relative; }

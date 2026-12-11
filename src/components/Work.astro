@@ -7,26 +7,37 @@ const t = tr(Astro.currentLocale);
 // gif: path under /public (.mp4 plays as a looping video); mgif: optional 4:5 phone capture.
 // others: names shown as a list on the screen (catch-all card); cta: link text.
 // shots: still images shown as a mini bento grid (game in progress). Without any, a flat placeholder.
-type Project = { name: string; kind: string; sub: string; desc: string; meta: string; url?: string; tint: string; gif?: string; mgif?: string; mascot?: string; shots?: string[]; others?: string[]; cta?: string };
+type Project = { name: string; kind: string; sub: string; desc: string; meta: string; url?: string; tint: string; gif?: string; mgif?: string; mascot?: string; shots?: string[]; others?: string[]; tags?: string[]; cta?: string };
 const projects: Project[] = [
   { name: 'Wave Barber', kind: t('Sistema de Gestión y Turnos', 'Management & Booking System'), sub: t('Plataforma para barberías y salones', 'Platform for barbershops and salons'), tint: '#3b82f6',
-    desc: t('Sistema integral con reserva de turnos en tiempo real, gestión de profesionales, control de caja y panel administrativo con métricas operativas.', 'Comprehensive booking and management platform featuring real-time appointments, staff scheduling, revenue control, and operational analytics.'),
-    meta: 'Argentina · 2025', url: 'https://wavebarber.site', gif: '/projects/wave-barber.png' },
-  { name: 'SubUrban Store', kind: t('E-Commerce de Indumentaria', 'Apparel E-Commerce'), sub: t('Tienda online moderna y catálogo interactivo', 'Modern online storefront and interactive catalog'), tint: '#10b981',
-    desc: t('E-commerce con catálogo visual, filtros avanzados de talle y color, carrito reactivo y pasarela de pagos integrada para marcas urbanas.', 'Modern e-commerce platform with reactive cart, comprehensive size and color filtering, and seamless checkout flow for streetwear brands.'),
-    meta: 'Web · 2025', url: 'https://suburban-store.vercel.app', gif: '/projects/SubUrban.png' },
+    desc: t('Plataforma de gestión de turnos, clientes y pagos para barberías.', 'Appointment, client, and payment management platform for barbershops.'),
+    meta: 'Argentina · 2025', url: 'https://wave-barbershop.netlify.app', gif: '/projects/wave-barber.png' },
+  { name: 'Coronel & Asociados', kind: t('Sitio Corporativo & SEO', 'Corporate Website & SEO'), sub: t('Plataforma web oficial para estudio jurídico', 'Official web platform for a law firm'), tint: '#c8a45d',
+    desc: t('Web institucional para estudio de abogados UBA especializados en litigios complejos y derecho corporativo. Diseño editorial en React y Vite con SEO técnico y Schema.org.', 'Institutional website for a UBA law firm specializing in complex litigation and corporate law. Editorial design built with React and Vite, featuring technical SEO and Schema.org.'),
+    meta: 'Argentina · 2025', url: 'https://coronelasociados.ar', gif: '/projects/CoronelyAsociados.png' },
+  { name: 'WaveRacing', kind: t('Videojuego Web 3D', '3D Web Game'), sub: t('Carreras arcade en el navegador', 'Arcade racing in the browser'), tint: '#f97316',
+    desc: t('Juego 3D de carreras con derrapes y alta velocidad.', '3D racing game with drifting and high speed.'),
+    tags: [t('3D', '3D'), t('Cámara Tercera Persona', 'Third-Person Camera'), t('Cámara Primera Persona', 'First-Person Camera'), 'Drift Master'],
+    meta: 'Web 3D · 2025', url: 'https://wave-racing.netlify.app', gif: '/projects/waveracing.jpg' },
+  { name: 'CRUNCHY: MiGusto x Doritos FlaminHot', kind: t('Landing Promocional 3D', '3D Promotional Landing'), sub: t('Experiencia interactiva de lanzamiento', 'Interactive launch experience'), tint: '#ef4444',
+    desc: t('Web promocional para nuevo lanzamiento en Mi Gusto.', 'Promotional website for a new product launch at Mi Gusto.'),
+    tags: [t('Nuevo gusto', 'New flavor'), '3D', t('Multiplataforma', 'Cross-platform')],
+    meta: 'Argentina · 2025', url: 'https://www.migusto.com.ar/crunchy/', gif: '/projects/MG Crunchy.jpg' },
+  { name: 'Web de Simples Mortales', kind: t('Sitio Web Musical', 'Music Band Website'), sub: t('Presencia digital y lanzamientos de la banda', 'Band digital presence and releases'), tint: '#a855f7',
+    desc: t('Web promocional para la banda de Nu Metal.', 'Promotional website for the Nu Metal band.'),
+    meta: 'Argentina · 2025', gif: '/projects/simplesmortales.jpg' },
+  { name: 'Simulador Sistema Solar', kind: t('Simulación 3D & Física', '3D Simulation & Physics'), sub: t('Mecánica orbital interactiva en el navegador', 'Interactive orbital mechanics in the browser'), tint: '#eab308',
+    desc: t('Simulador realista con cálculos reales del sistema solar.', 'Realistic simulator with real solar system calculations.'),
+    meta: 'Web 3D · 2025', url: 'https://solar14system.netlify.app', gif: '/projects/Solar system.jpg' },
   { name: 'Massive Email System', kind: t('Herramienta Empresarial', 'Enterprise Tool'), sub: t('Automatización de campañas y envíos masivos', 'Campaign automation and bulk email delivery'), tint: '#8b5cf6',
     desc: t('Plataforma para diseño, programación y envío de correos masivos con tracking de apertura, gestión de audiencias y optimización de entrega.', 'Email marketing automation platform with custom templates, audience segmentation, click/open rate analytics, and high-deliverability queues.'),
-    meta: 'Full Stack · 2025', gif: '/projects/massive-emailsystem.png' },
+    meta: 'Full Stack · 2025', gif: '/projects/massive-emailsystem.jpg' },
   { name: 'Kiruki', kind: t('Landing Page & Branding', 'Landing Page & Branding'), sub: t('Diseño de alta conversión para marca gastronómica', 'High-conversion design for food brand'), tint: '#f59e0b',
     desc: t('Sitio web interactivo con animaciones fluidas, menú digital interactivo y optimización SEO para posicionamiento local gastronómico.', 'Interactive landing page featuring smooth animations, dynamic digital menu, and local SEO optimization for a culinary brand.'),
     meta: 'Frontend · 2025', gif: '/projects/kiruki.png' },
   { name: 'GamerTech Store', kind: t('Tienda de Hardware & Gaming', 'Hardware & Gaming Store'), sub: t('Catálogo de tecnología y armado de PCs', 'Tech catalog and custom PC builder'), tint: '#ef4444',
     desc: t('Plataforma especializada en componentes de PC y periféricos con cotizador interactivo, comparador de especificaciones y control de inventario.', 'Specialized gaming hardware store with live spec comparisons, interactive PC builder, and real-time inventory management.'),
     meta: 'Web · 2024', gif: '/projects/gamertech.jpeg' },
-  { name: 'StrongGym', kind: t('Gestión de Membresías & Fitness', 'Fitness & Membership Management'), sub: t('Software administrativo para centros deportivos', 'Administrative software for sports clubs'), tint: '#06b6d4',
-    desc: t('Sistema de control de accesos, planes de suscripción, seguimiento de rutinas y fichas médicas para gimnasios y centros de entrenamiento.', 'Access control, membership billing, workout tracking, and client health records for fitness centers and gyms.'),
-    meta: 'Full Stack · 2024', gif: '/projects/StrongGym.jpeg' },
   { name: t('Otros proyectos', 'Other projects'), kind: t('Open source y herramientas', 'Open source and tools'), sub: t('Desarrollos, utilidades y aplicaciones web', 'Developments, utilities, and web apps'), tint: '#f6e4c6',
     desc: t('Generadores de QR dinámicos, traductores en tiempo real, plataformas de eventos y experimentos visuales. Todo disponible en mi GitHub.', 'Dynamic QR generators, real-time translators, event photo apps, and visual experiments. All accessible on my GitHub.'),
     meta: 'GitHub · facu14carrizo', url: 'https://github.com/facu14carrizo', cta: t('Ver GitHub ↗', 'View GitHub ↗'),
@@ -86,7 +97,8 @@ const decos = [
               <div class="ln"><h3 style="--k:1">{p.name}</h3></div>
               <div class="ln"><p class="sub" style="--k:2">{p.sub}</p></div>
               <div class="ln"><p class="desc" style="--k:3">{p.desc}</p></div>
-              <div class="ln"><p class="foot" style="--k:4"><span class="mono">{p.meta}</span>{p.url && <a href={p.url} target="_blank" rel="noopener">{p.cta ?? t('Ver sitio ↗', 'Visit site ↗')}</a>}{p.mascot && <img class="mascot" src={p.mascot} alt="" loading="lazy" />}</p></div>
+              {p.tags && <div class="ln"><ul class="tags" style="--k:4">{p.tags.map((tag) => <li class="mono">{tag}</li>)}</ul></div>}
+              <div class="ln"><p class="foot" style={`--k:${p.tags ? 5 : 4}`}><span class="mono">{p.meta}</span>{p.url && <a href={p.url} target="_blank" rel="noopener">{p.cta ?? t('Ver sitio ↗', 'Visit site ↗')}</a>}{p.mascot && <img class="mascot" src={p.mascot} alt="" loading="lazy" />}</p></div>
             </div>
           </article>
         ))}
@@ -307,6 +319,13 @@ const decos = [
   h3 { font-size: clamp(34px, 3.4vw, 56px); font-weight: 600; line-height: 1; letter-spacing: -.04em; }
   .sub { font-size: 15px; font-weight: 500; }
   .desc { font-size: 14px; line-height: 1.65; max-width: 40ch; opacity: .75; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 2px 0 0; padding: 0; }
+  .tags li {
+    padding: 4px 9px; border-radius: 999px; font-size: 10px; letter-spacing: .08em;
+    border: 1px solid color-mix(in srgb, var(--tint) 45%, rgba(246, 228, 198, .22));
+    background: color-mix(in srgb, var(--tint) 12%, transparent);
+    color: inherit; opacity: .9;
+  }
   .foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding-top: 14px; border-top: 1px solid rgba(246, 228, 198, .2); }
   .foot .mono { color: inherit; opacity: .7; letter-spacing: .15em; }
   .foot a { color: inherit; font-size: 13px; font-weight: 600; text-decoration: none; padding-bottom: 2px; border-bottom: 1px solid transparent; transition: border-color .3s; }

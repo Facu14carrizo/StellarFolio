@@ -38,8 +38,8 @@ const year = new Date().getFullYear();
     </div>
   </div>
 
-  <p class="name" aria-label="Facu14carrizo">
-    {[...'Facu14carrizo'].map((c, i) => <span aria-hidden="true" style={`--i:${i}`}>{c}</span>)}<sup aria-hidden="true">®</sup>
+  <p class="name" aria-label="Facu Carrizo">
+    {[...'Facu\u00A0Carrizo'].map((c, i) => <span aria-hidden="true" style={`--i:${i}`}>{c}</span>)}<sup aria-hidden="true">®</sup>
   </p>
 
   <div class="base mono">
@@ -164,8 +164,8 @@ const year = new Date().getFullYear();
   /* ---------- the name, resting on the night side of the planet ---------- */
   .name {
     display: flex; justify-content: space-between; align-items: flex-start;
-    font-weight: 600; font-size: clamp(64px, 18.5vw, 360px); line-height: .78; letter-spacing: -.06em;
-    margin: 0 -.02em clamp(10px, 2svh, 20px);
+    font-weight: 600; font-size: clamp(36px, 11.5vw, 220px); line-height: .82; letter-spacing: -.04em;
+    margin: 0 0 clamp(10px, 2svh, 20px);
     overflow: hidden; padding-bottom: .04em;
   }
   .name span {
