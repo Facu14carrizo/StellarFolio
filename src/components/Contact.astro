@@ -3,7 +3,7 @@ import { tr } from '../i18n';
 const t = tr(Astro.currentLocale);
 // Last scene: Murph's room. Typing writes binary into falling dust; sending lifts it into one point of light.
 const title = Astro.currentLocale === 'en' ? ["Let's talk", 'about your', 'project.'] : ['Hablemos', 'de tu', 'proyecto.'];
-const EMAIL = 'facundo14carrizo@gmail.com';
+const EMAIL = 'facu14carrizo@gmail.com';
 ---
 
 <section id="contacto" class="contact" aria-labelledby="contacto-t">
@@ -31,18 +31,14 @@ const EMAIL = 'facundo14carrizo@gmail.com';
       <input name="name" type="text" autocomplete="name" required maxlength="100" placeholder={t('Tu nombre', 'Your name')} />
     </label>
     <label class="field">
-      <span class="mono">Email</span>
-      <input name="email" type="email" autocomplete="email" required maxlength="200" placeholder={t('tu@correo.com', 'you@email.com')} />
-    </label>
-    <label class="field">
       <span class="mono">{t('Mensaje', 'Message')}</span>
-      <textarea name="message" rows="2" required maxlength="5000" placeholder={t('Cuéntame qué necesitas…', 'Tell me what you need…')}></textarea>
+      <textarea name="message" rows="3" required maxlength="2000" placeholder={t('Cuéntame qué necesitas…', 'Tell me what you need…')}></textarea>
     </label>
     <!-- bots fill every field; people never see this one -->
     <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
     <button type="submit">
-      <span class="label">{t('Enviar mensaje', 'Send message')}</span>
+      <span class="label">{t('Enviar por WhatsApp', 'Send via WhatsApp')}</span>
       <!-- two arrows: on hover the first flies out right, the second slides in from the left -->
       <span class="arrow" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -93,40 +89,28 @@ const EMAIL = 'facundo14carrizo@gmail.com';
 
   const say = (msg: string, kind = '') => { status.textContent = msg; status.dataset.kind = kind; };
 
-  form.addEventListener('submit', async (e) => {
+  const WHATSAPP_NUMBER = '5491163704522';
+
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     if (data.company) return; // honeypot
-    if (!form.checkValidity()) {
+    const name = data.name?.trim() ?? '';
+    const message = data.message?.trim() ?? '';
+    if (!form.checkValidity() || !name || !message) {
       form.querySelector<HTMLElement>(':invalid')?.focus();
-      return say(t('Faltan datos: nombre, un email válido y tu mensaje.', 'Missing info: name, a valid email and your message.'), 'err');
+      return say(t('Faltan datos: tu nombre y tu mensaje.', 'Missing info: your name and message.'), 'err');
     }
-    form.classList.add('busy');
-    button.disabled = true;
-    label.textContent = t('Enviando…', 'Sending…');
-    say('');
+
+    const text = t(`Hola Facu, soy ${name}.\n\n${message}`, `Hi Facu, I'm ${name}.\n\n${message}`);
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
     signal?.send(1);
-    const wait = new Promise((r) => setTimeout(r, 2600)); // let the dust leave before the answer lands
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: data.name, email: data.email, message: data.message }),
-      });
-      await wait;
-      if (!res.ok) throw new Error();
-      form.reset();
-      show('');
-      say(t('Mensaje enviado. Te respondo pronto.', 'Message sent. I’ll get back to you soon.'), 'ok');
-    } catch {
-      await wait;
-      say(t('No se pudo enviar. Escríbeme a facundo14carrizo@gmail.com.', 'Couldn’t send it. Email me at facundo14carrizo@gmail.com.'), 'err');
-    } finally {
-      form.classList.remove('busy');
-      button.disabled = false;
-      label.textContent = t('Enviar mensaje', 'Send message');
-      setTimeout(() => signal?.send(0), 1800);
-    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+    form.reset();
+    show('');
+    say(t('Abriendo WhatsApp con tu mensaje…', 'Opening WhatsApp with your message…'), 'ok');
+    setTimeout(() => signal?.send(0), 2200);
   });
 
   // title rises in once the section is on screen
@@ -144,7 +128,7 @@ const EMAIL = 'facundo14carrizo@gmail.com';
       if (seen) signal?.start();
       root.classList.add('ready');
     });
-  }, { rootMargin: '100% 0px' });
+  }, { rootMargin: '60% 0px' });
   load.observe(root);
 </script>
 
@@ -181,7 +165,7 @@ const EMAIL = 'facundo14carrizo@gmail.com';
 
   /* sunbeam through the window; same polygon as the shader's beam so the dust glints inside it.
      Blur on the parent, clip on the children (filter runs before clip-path, so it can't share an element). */
-  .beam { position: absolute; inset: 0; pointer-events: none; filter: blur(22px); mix-blend-mode: screen; animation: breathe 14s ease-in-out infinite; }
+  .beam { position: absolute; inset: 0; pointer-events: none; filter: blur(22px); mix-blend-mode: screen; will-change: opacity; animation: breathe 14s ease-in-out infinite; }
   .beam::before, .beam::after { content: ''; position: absolute; inset: 0; }
   .beam::before {
     clip-path: polygon(22% 0, 36% 0, 70% 100%, 42% 100%);

@@ -29,19 +29,6 @@ const projects: Project[] = [
   { name: 'Simulador Sistema Solar', kind: t('Simulación 3D & Física', '3D Simulation & Physics'), sub: t('Mecánica orbital interactiva en el navegador', 'Interactive orbital mechanics in the browser'), tint: '#eab308',
     desc: t('Simulador realista con cálculos reales del sistema solar.', 'Realistic simulator with real solar system calculations.'),
     meta: 'Web 3D · 2025', url: 'https://solar14system.netlify.app', gif: '/projects/Solar system.jpg' },
-  { name: 'Massive Email System', kind: t('Herramienta Empresarial', 'Enterprise Tool'), sub: t('Automatización de campañas y envíos masivos', 'Campaign automation and bulk email delivery'), tint: '#8b5cf6',
-    desc: t('Plataforma para diseño, programación y envío de correos masivos con tracking de apertura, gestión de audiencias y optimización de entrega.', 'Email marketing automation platform with custom templates, audience segmentation, click/open rate analytics, and high-deliverability queues.'),
-    meta: 'Full Stack · 2025', gif: '/projects/massive-emailsystem.jpg' },
-  { name: 'Kiruki', kind: t('Landing Page & Branding', 'Landing Page & Branding'), sub: t('Diseño de alta conversión para marca gastronómica', 'High-conversion design for food brand'), tint: '#f59e0b',
-    desc: t('Sitio web interactivo con animaciones fluidas, menú digital interactivo y optimización SEO para posicionamiento local gastronómico.', 'Interactive landing page featuring smooth animations, dynamic digital menu, and local SEO optimization for a culinary brand.'),
-    meta: 'Frontend · 2025', gif: '/projects/kiruki.png' },
-  { name: 'GamerTech Store', kind: t('Tienda de Hardware & Gaming', 'Hardware & Gaming Store'), sub: t('Catálogo de tecnología y armado de PCs', 'Tech catalog and custom PC builder'), tint: '#ef4444',
-    desc: t('Plataforma especializada en componentes de PC y periféricos con cotizador interactivo, comparador de especificaciones y control de inventario.', 'Specialized gaming hardware store with live spec comparisons, interactive PC builder, and real-time inventory management.'),
-    meta: 'Web · 2024', gif: '/projects/gamertech.jpeg' },
-  { name: t('Otros proyectos', 'Other projects'), kind: t('Open source y herramientas', 'Open source and tools'), sub: t('Desarrollos, utilidades y aplicaciones web', 'Developments, utilities, and web apps'), tint: '#f6e4c6',
-    desc: t('Generadores de QR dinámicos, traductores en tiempo real, plataformas de eventos y experimentos visuales. Todo disponible en mi GitHub.', 'Dynamic QR generators, real-time translators, event photo apps, and visual experiments. All accessible on my GitHub.'),
-    meta: 'GitHub · facu14carrizo', url: 'https://github.com/facu14carrizo', cta: t('Ver GitHub ↗', 'View GitHub ↗'),
-    others: ['QR-Generator', 'Photo-Party', 'Translate-Tool', 'Rune-Landing', 'Landing-Crunchy'] },
 ];
 // floating objects: x in "project" units along the track, y in svh, z in px (negative = far), s = size px
 const decos = [
@@ -175,11 +162,11 @@ const decos = [
   // each one resting a moment at the center
   const onScroll = () => {
     const v = -work.getBoundingClientRect().top / (stage.offsetHeight / 100);
-    stage.style.setProperty('--blk', clamp01((v - 150) / 12).toFixed(3));
+    stage.style.setProperty('--blk', clamp01((v - 158) / 10).toFixed(3));
     // the room goes dark over the last 40svh before the stage unpins, so it meets the next section's black
     const end = (work.offsetHeight - stage.offsetHeight) / (stage.offsetHeight / 100);
     stage.style.setProperty('--out', clamp01((end - v) / 40).toFixed(3));
-    stage.style.setProperty('--dot', clamp01((v - 164) / 14).toFixed(3));
+    stage.style.setProperty('--dot', clamp01((v - 162) / 14).toFixed(3));
     pw = clamp01((v - 182) / 54);
     const r = Math.min(Math.max((v - 300) / 70, 0), n - 1), i = Math.floor(r);
     k = i + ease(clamp01((r - i - 0.15) / 0.7));
@@ -200,8 +187,8 @@ const decos = [
 </script>
 
 <style>
-  /* starts 260svh before the hero ends, so it pins exactly when the fall begins and sits over it */
-  .work { position: relative; z-index: 1; margin-top: -260svh; height: calc((425 + var(--n) * 70) * 1svh); color: #f6e4c6; }
+  /* starts 280svh before the hero ends, so it pins exactly when the fall begins and sits over it */
+  .work { position: relative; z-index: 1; margin-top: -280svh; height: calc((425 + var(--n) * 70) * 1svh); color: #f6e4c6; }
   .anchor { position: absolute; top: 262svh; }
   .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; pointer-events: none; background: rgb(0 0 0 / var(--blk, 0)); }
   .open .stage { pointer-events: auto; }
@@ -213,7 +200,7 @@ const decos = [
   /* ---------- project cards ---------- */
   .card {
     position: absolute; left: 0; top: 0;
-    display: grid; grid-template-columns: min(52vw, 820px) minmax(15rem, 20rem); align-items: center; gap: clamp(28px, 3.5vw, 60px);
+    display: grid; grid-template-columns: min(48vw, 740px) minmax(17rem, min(26rem, 34vw)); align-items: center; gap: clamp(24px, 3vw, 56px);
     will-change: transform;
   }
   .work:not(.open) .card:not(:first-of-type) { visibility: hidden; }
@@ -311,12 +298,12 @@ const decos = [
   @keyframes pulse { 50% { scale: 1.8; } }
 
   /* text: lines rise out of their masks when the screen turns on; side cards' text fades away */
-  .info { display: grid; gap: 10px; opacity: calc(1 - var(--a, 0)); }
-  .ln { overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+  .info { min-width: 0; display: grid; gap: 10px; opacity: calc(1 - var(--a, 0)); }
+  .ln { overflow-x: visible; overflow-y: clip; padding-bottom: .12em; margin-bottom: -.12em; }
   .ln > * { translate: 0 110%; transition: translate .6s cubic-bezier(.7, 0, .84, 0); }
   .open .ln > * { translate: 0; transition: translate 1s cubic-bezier(.16, 1, .3, 1) calc(.1s + var(--k) * 80ms); }
   .kind { color: inherit; }
-  h3 { font-size: clamp(34px, 3.4vw, 56px); font-weight: 600; line-height: 1; letter-spacing: -.04em; }
+  h3 { font-size: clamp(26px, 2.7vw, 46px); font-weight: 600; line-height: 1.05; letter-spacing: -.035em; overflow-wrap: break-word; text-wrap: balance; }
   .sub { font-size: 15px; font-weight: 500; }
   .desc { font-size: 14px; line-height: 1.65; max-width: 40ch; opacity: .75; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 2px 0 0; padding: 0; }
@@ -358,7 +345,7 @@ const decos = [
     /* the whole 4:5 capture, at a height that leaves room for the title under it */
     .glass.m { aspect-ratio: 4 / 5; width: min(100%, 41svh); margin-inline: auto; }
     .glass img, .glass video { object-fit: contain; }
-    h3 { font-size: 32px; }
+    h3 { font-size: clamp(24px, 7vw, 32px); }
     .desc { display: none; } /* less text on phones: the description stays on desktop */
     .sub { font-size: 14px; }
   }

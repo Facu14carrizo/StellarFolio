@@ -24,10 +24,9 @@ const t = tr(Astro.currentLocale);
   const pct = el.querySelector('.pct')!;
   const hero = document.querySelector('.hero');
 
-  // Real milestones: fonts, every asset, and the hero's big shader compiled (it adds .ready).
+  // Real milestones: fonts and the hero's shader ready (don't block on below-the-fold window.load).
   const steps: Promise<unknown>[] = [
     document.fonts.ready,
-    new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true }))),
     new Promise((r) => {
       if (!hero || hero.classList.contains('ready')) return r(0);
       new MutationObserver((_, o) => { if (hero.classList.contains('ready')) { o.disconnect(); r(0); } })
@@ -36,7 +35,7 @@ const t = tr(Astro.currentLocale);
   ];
   let done = 0;
   steps.forEach((s) => s.then(() => done++));
-  setTimeout(() => { done = steps.length; }, 15000); // never trap the visitor behind the loader
+  setTimeout(() => { done = steps.length; }, 6000); // never trap the visitor behind the loader
 
   const letters = [...el.querySelectorAll<HTMLElement>('.name span')];
   let shown = 0;
@@ -44,15 +43,16 @@ const t = tr(Astro.currentLocale);
   const tick = () => {
     const all = done >= steps.length;
     // shown progress creeps toward the next milestone while waiting, then sprints when all are in
-    shown += ((all ? 1 : (done + .8) / steps.length) - shown) * (all ? .08 : .02);
-    const v = Math.round(shown * 100);
+    shown += ((all ? 1 : (done + .85) / steps.length) - shown) * (all ? .22 : .05);
+    const v = Math.min(100, Math.round(shown * 100));
     pct.textContent = String(v).padStart(3, '0');
     el.ariaValueNow = String(v);
     el.style.setProperty('--p', shown.toFixed(4));
     letters.forEach((l, i) => l.classList.toggle('lit', shown * letters.length > i + .5));
-    if (all && shown > .995) {
+    if (all && shown > .985) {
+      pct.textContent = '100';
       el.classList.add('done');
-      setTimeout(() => el.remove(), 1100);
+      setTimeout(() => el.remove(), 650);
       return;
     }
     requestAnimationFrame(tick);
@@ -71,7 +71,7 @@ const t = tr(Astro.currentLocale);
     justify-items: center;
     gap: 14px;
     background: #000;
-    transition: opacity .9s ease, visibility 0s .9s;
+    transition: opacity .5s ease, visibility 0s .5s;
   }
   :global(html:has(.loader:not(.done))) { overflow: hidden; }
 

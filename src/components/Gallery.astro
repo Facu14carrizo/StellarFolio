@@ -1,4 +1,5 @@
 ---
+import { siGithub, siReact } from 'simple-icons';
 import { tr } from '../i18n';
 const t = tr(Astro.currentLocale);
 const en = Astro.currentLocale === 'en';
@@ -12,8 +13,7 @@ const tiles: { alt: string; area: string; src: string; pos?: string; i: number; 
   { alt: t('En vivo con el bajo', 'Live bass session'), area: 'g', src: '/gallery/bajo-en-vivo.jpg', pos: 'center 30%', i: 2 },
   { alt: t('Patagonia Argentina', 'Patagonia Argentina'), area: 'h', src: '/gallery/patagonia-lago.jpg', pos: 'center 40%', i: 3 },
   { alt: t('Facundo — Glaciar', 'Facundo — Glacier expedition'), area: 'j', src: '/gallery/chaleco-salvavidas.jpg', pos: 'center 25%', i: 4 },
-  { alt: t('Wave Barber System', 'Wave Barber System'), area: 'b', src: '/projects/wave-barber.png', pos: 'center center', i: 5, cap: false },
-  { alt: 'Coronel & Asociados', area: 'd', src: '/projects/CoronelyAsociados.png', pos: 'center top', i: 6 },
+  { alt: t('En modo dev', 'In dev mode'), area: 'b', src: '/gallery/trabajando.jpg', pos: 'center 20%', i: 5 },
 ];
 const PAPER_URL = 'https://rte.espol.edu.ec/index.php/tecnologica/es/article/view/1595';
 
@@ -21,14 +21,37 @@ const PAPER_URL = 'https://rte.espol.edu.ec/index.php/tecnologica/es/article/vie
 // If GitHub is down or changes its HTML, the tile just shows an empty calendar frame.
 const USER = 'facu14carrizo';
 
-// ITU Generation Connect envoy. UN/ITU marks (Wikimedia Commons, single-color) are used as CSS masks
-// so they take the tile's palette. Their use is restricted: confirm with ITU that envoys may show them.
-const ENVOY_URL = 'https://www.itu.int/generationconnect/generation-connect-americas-youth-envoys-gc-ams-2026-2030/';
+const WAVEFRAME_URL = 'https://waveframe.com.ar';
 const html = await fetch(`https://github.com/users/${USER}/contributions`).then((r) => (r.ok ? r.text() : '')).catch(() => '');
-const days = [...html.matchAll(/data-date="([\d-]+)" id="contribution-day-component-(\d)-(\d+)" data-level="(\d)"/g)]
+const allDays = [...html.matchAll(/data-date="([\d-]+)" id="contribution-day-component-(\d)-(\d+)" data-level="(\d)"/g)]
   .map(([, date, d, w, l]) => ({ date, d: +d, w: +w, l: +l }));
-const weeks = Math.max(1, ...days.map((x) => x.w + 1));
+const maxWeek = Math.max(0, ...allDays.map((x) => x.w));
+const SHOW_WEEKS = 26;
+const startWeek = Math.max(0, maxWeek - SHOW_WEEKS + 1);
+const days = allDays.filter((x) => x.w >= startWeek).map((x) => ({ ...x, w: x.w - startWeek }));
+const weeks = Math.max(1, Math.min(SHOW_WEEKS, maxWeek - startWeek + 1));
 const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
+
+// Public GitHub profile + repo stats at build time (graceful fallback if rate-limited)
+const ghHeaders = { Accept: 'application/vnd.github+json', 'User-Agent': 'facu14carrizo-portfolio' };
+const [ghUser, ghRepos] = await Promise.all([
+  fetch(`https://api.github.com/users/${USER}`, { headers: ghHeaders }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`, { headers: ghHeaders }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+]);
+const repoCount: number | null = typeof ghUser?.public_repos === 'number' ? ghUser.public_repos : null;
+const followersCount: number | null = typeof ghUser?.followers === 'number' ? ghUser.followers : null;
+const createdYear: number | null = typeof ghUser?.created_at === 'string' ? new Date(ghUser.created_at).getFullYear() : null;
+const yearsOnGh: number | null = createdYear ? Math.max(1, new Date().getFullYear() - createdYear) : null;
+const starsCount: number | null = Array.isArray(ghRepos)
+  ? ghRepos.reduce((acc, r) => acc + (typeof r?.stargazers_count === 'number' ? r.stargazers_count : 0), 0)
+  : null;
+const langMap = new Map<string, number>();
+if (Array.isArray(ghRepos)) {
+  for (const r of ghRepos) {
+    if (r?.language && !r?.fork) langMap.set(r.language, (langMap.get(r.language) ?? 0) + 1);
+  }
+}
+const topLangs = [...langMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([lang]) => lang);
 
 ---
 
@@ -43,22 +66,25 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
           {t.cap !== false && <figcaption>{t.alt}</figcaption>}
         </figure>
       ))}
-      <a class="tile envoy" style="grid-area:e;--i:0" href={ENVOY_URL} target="_blank" rel="noopener">
+      <div class="tile react-shrine" style="grid-area:d;--i:6" aria-label="React — Core Stack">
+        <i class="r-halo" aria-hidden="true"></i>
+        <span class="r-kicker">{t('Stack Principal', 'Core Stack')}</span>
+        <div class="r-atom" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d={siReact.path} /></svg>
+        </div>
+        <div class="r-foot">
+          <strong>React</strong>
+          <span>JSX · Hooks · Next.js</span>
+        </div>
+      </div>
+      <a class="tile envoy" style="grid-area:e;--i:0" href={WAVEFRAME_URL} target="_blank" rel="noopener" aria-label="WaveFrame Studio — waveframe.com.ar">
         <i class="edge" aria-hidden="true"></i>
-        <div class="top">
-          <span>ITU · UN</span>
-          <i class="rule" aria-hidden="true"></i>
-          <span>Generation<br />Connect</span>
-        </div>
-        <div class="body">
-          <h3>Americas <em>Youth Envoy</em></h3>
-          <p class="meta"><span class="org">{t('UIT · Naciones Unidas', 'ITU · United Nations')}</span><span>Argentina</span><span class="cta">itu.int ↗</span></p>
-        </div>
+        <img src="/gallery/waveframe-studio.jpg" alt="WaveFrame Studio — Diseño & Desarrollo de Software" loading="lazy" decoding="async" />
       </a>
-      <a class="tile paper" style="grid-area:c;--i:3" href={PAPER_URL} target="_blank" rel="noopener">
+      <a class="tile paper" style="grid-area:f;--i:6" href={PAPER_URL} target="_blank" rel="noopener">
         <i class="glow" aria-hidden="true"></i>
         <div class="top">
-          <span>ESPOL</span>
+          <span>CODERHOUSE</span>
           <i class="rule" aria-hidden="true"></i>
           <span>Desarrollo<br />Full-Stack</span>
         </div>
@@ -67,11 +93,44 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
           <p class="meta"><span>Tech · 2026</span><span class="cta">{t('leer ↗', 'read ↗')}</span></p>
         </div>
       </a>
-      <a class="tile commits" style="grid-area:f;--i:6" href={`https://github.com/${USER}`} target="_blank" rel="noopener">
+      <a class="tile commits" style="grid-area:c;--i:3" href={`https://github.com/${USER}`} target="_blank" rel="noopener">
+        <div class="gh-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siGithub.path} /></svg>
+          <span>@{USER}</span>
+          <span class="gh-arrow" aria-hidden="true">↗</span>
+        </div>
+        <div class="gh-main">
+          <div>
+            <b>{total ?? '—'}</b>
+            <span class="gh-sub">{t('commits · último año', 'commits · last year')}</span>
+          </div>
+          {repoCount !== null && (
+            <div class="gh-repos">
+              <b>{repoCount}</b>
+              <span class="gh-sub">{t('repositorios públicos', 'public repositories')}</span>
+            </div>
+          )}
+          {yearsOnGh !== null && createdYear !== null && (
+            <div>
+              <b>{yearsOnGh}+</b>
+              <span class="gh-sub">{t(`años · desde ${createdYear}`, `years · since ${createdYear}`)}</span>
+            </div>
+          )}
+        </div>
+        {(starsCount !== null || followersCount !== null) && (
+          <dl class="gh-stats">
+            {starsCount !== null && <div><dt>Stars</dt><dd>{starsCount}</dd></div>}
+            {followersCount !== null && <div><dt>{t('Seguidores', 'Followers')}</dt><dd>{followersCount}</dd></div>}
+          </dl>
+        )}
+        {topLangs.length > 0 && (
+          <ul class="gh-langs" aria-label={t('Lenguajes principales', 'Top languages')}>
+            {topLangs.map((lang) => <li>{lang}</li>)}
+          </ul>
+        )}
         <div class="cal" style={`--weeks:${weeks}`} role="img" aria-label={`${t('Calendario de commits de', 'Commit calendar of')} ${USER}${total ? `: ${total} ${t('contribuciones en el último año', 'contributions in the last year')}` : ''}`}>
           {days.map((x) => <i style={`grid-area:${x.d + 1}/${x.w + 1};--l:${x.l};--x:${(x.w / weeks).toFixed(3)}`} title={x.date} />)}
         </div>
-        <p>{total && <b>{total}</b>} commits · {t('último año', 'last year')} <span>github/{USER}</span></p>
       </a>
     </div>
   </div>
@@ -167,12 +226,11 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
 
   /* envoy: the protagonist. The UN emblem set huge and cropped as a light-drawn seal,
      an ITU · UN lockup on top, the title set large. Logos are masks, so they wear the tile's colors. */
-  .envoy.envoy { --cyan: #5cc8f0; background: radial-gradient(120% 140% at 85% 50%, #12385a, #0a2036 60%, #071726); }
+  .envoy.envoy { --cyan: #5cc8f0; background: #000; }
   .envoy {
-    container-type: size;                                         /* everything scales with the tile, so it always fits */
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: clamp(14px, 6cqh, 28px) clamp(16px, 3cqi, 32px); color: var(--ink); text-decoration: none;
+    display: block; padding: 0; color: var(--ink); text-decoration: none;
   }
+  .envoy img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 
   .envoy .top { position: relative; display: flex; gap: clamp(12px, 1.2vw, 18px); align-items: center; font: 300 10px / 1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 217, 177, .65); }
   .envoy .rule { width: 1px; align-self: stretch; background: rgba(243, 217, 177, .25); }
@@ -221,7 +279,7 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
   .paper.paper { --gold: #f2b705; background: #0b1030; }
   .paper {
     container-type: size; display: flex; flex-direction: column; justify-content: space-between;
-    padding: clamp(14px, 7cqh, 32px) clamp(16px, 6cqi, 36px); color: var(--ink); text-decoration: none;
+    padding: clamp(12px, 5cqh, 20px) clamp(12px, 5cqi, 22px); color: var(--ink); text-decoration: none;
   }
   .paper::before {                                                /* ruled grid, only near the seal */
     content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -240,13 +298,13 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
   @keyframes drift { to { translate: -6% 4%; rotate: 8deg; } }
   .paper .rule { width: 1px; align-self: stretch; background: rgba(243, 217, 177, .25); }
   .paper::after { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
-  .paper .top { position: relative; display: flex; gap: clamp(12px, 1.2vw, 18px); align-items: center; font: 700 10px / 1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+  .paper .top { position: relative; display: flex; gap: clamp(10px, 1vw, 14px); align-items: center; font: 700 clamp(10px, 4.5cqi, 13px) / 1.3 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
   .paper .body { position: relative; }
-  .paper h3 { max-width: 15ch; margin: 0 0 clamp(10px, 5cqh, 20px); font: 700 min(7.4cqi, 9cqh) / 1.02 var(--font-sans); letter-spacing: -.035em; color: var(--ink); text-wrap: balance; }
+  .paper h3 { max-width: none; margin: 0 0 clamp(8px, 4cqh, 16px); font: 700 clamp(17px, min(9.5cqi, 11.5cqh), 28px) / 1.08 var(--font-sans); letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
   .paper h3 em { font-style: normal; color: var(--gold); }
   .paper .meta {
-    margin: 0; display: flex; padding-top: clamp(6px, 3cqh, 12px); border-top: 1px solid rgba(243, 217, 177, .18);
-    font: 600 10px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 217, 177, .75);
+    margin: 0; display: flex; padding-top: clamp(6px, 3cqh, 10px); border-top: 1px solid rgba(243, 217, 177, .18);
+    font: 600 clamp(10px, 4.2cqi, 12px) var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 217, 177, .75);
   }
   .paper .cta {
     margin-left: auto; padding-bottom: 3px; color: var(--gold);
@@ -256,32 +314,122 @@ const total = html.match(/([\d,]+)\s+contributions\s+in the last year/)?.[1];
   @container (max-height: 150px) { .paper .top span { display: none; } }
 
 
-  /* commit calendar: hairline cells, filled by activity level; days switch on left to right with the tile */
-  .commits { container-type: size; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: clamp(14px, 1.6vw, 24px); color: var(--ink); text-decoration: none; }
-  .cal { display: grid; gap: 2px; grid-template: repeat(7, auto) / repeat(var(--weeks), 1fr); }  /* square days at the bottom, whatever the tile height */
-  .cal i { aspect-ratio: 1;
+  /* GitHub stats + recent commit calendar */
+  .commits {
+    container-type: size;
+    display: flex; flex-direction: column; justify-content: space-between; gap: clamp(6px, 3cqh, 12px);
+    padding: clamp(12px, 5cqh, 20px) clamp(12px, 5cqi, 20px);
+    color: var(--ink); text-decoration: none;
+    background: radial-gradient(120% 100% at 100% 0%, rgba(255, 154, 60, .1), transparent 60%), #0a0806;
+  }
+  .gh-head {
+    display: flex; align-items: center; gap: 8px;
+    font: 400 10px var(--font-mono); letter-spacing: .12em; color: var(--dim);
+  }
+  .gh-head svg { width: 14px; height: 14px; fill: var(--ink); flex: none; }
+  .gh-arrow { margin-left: auto; transition: translate .3s, color .3s; }
+  .commits:hover .gh-head, .commits:hover .gh-arrow { color: var(--ink); }
+  .commits:hover .gh-arrow { translate: 2px -2px; }
+
+  .gh-main { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px clamp(20px, 7cqi, 44px); }
+  .gh-main > div { display: flex; flex-direction: column; gap: 4px; }
+  .gh-main b { font: 300 clamp(28px, min(16cqi, 22cqh), 58px) / .9 var(--font-sans); letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .gh-repos b { color: #ff9a3c; font-weight: 500; text-shadow: 0 0 28px rgba(255, 154, 60, .35); }
+  .gh-sub { font: 300 9px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+
+  .gh-stats {
+    display: flex; flex-wrap: wrap; gap: 12px 28px;
+    margin: 0; padding-top: clamp(6px, 2.5cqh, 10px);
+    border-top: 1px solid rgba(243, 217, 177, .14);
+  }
+  .gh-stats div { display: flex; flex-direction: column-reverse; gap: 2px; }
+  .gh-stats dt { font: 300 8px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .gh-stats dd { margin: 0; font: 500 clamp(13px, 7cqi, 18px) / 1 var(--font-sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .gh-langs { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  .gh-langs li {
+    padding: 2px 6px; border-radius: 999px;
+    font: 400 8px var(--font-mono); letter-spacing: .06em;
+    border: 1px solid rgba(243, 217, 177, .18);
+    background: rgba(243, 217, 177, .06);
+    color: var(--ink);
+  }
+
+  .cal { display: grid; gap: 2px; grid-template: repeat(7, auto) / repeat(var(--weeks), 1fr); }
+  .cal i {
+    aspect-ratio: 1; border-radius: 2px;
     outline: .5px solid rgba(243, 217, 177, .12); outline-offset: -.5px;
-    background: rgb(243 217 177 / calc(var(--l) * 22%));
+    background: rgb(255 170 85 / calc(var(--l) * 24%));
     opacity: clamp(0, (var(--t) * 1.3 - var(--x)) * 6, 1);
   }
-  .commits p { order: -1; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; font: 300 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-  .commits b { flex-basis: 100%; font: 200 min(16cqi, 30cqh) / .9 var(--font-sans); letter-spacing: -.04em; color: var(--ink); }
-  .commits span { margin-left: auto; text-transform: lowercase; transition: color .3s; }
-  .commits:hover span { color: var(--ink); }
-  @container (max-height: 140px) { .cal { display: none; } }   /* too short for square days: the number alone carries it */
+  @container (max-height: 190px) { .gh-langs { display: none; } }
+  @container (max-height: 150px) { .cal { display: none; } }
+
+  /* React shrine: glowing cyan atom spinning slowly in deep space */
+  .react-shrine {
+    --react: #61dafb;
+    container-type: size;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+    padding: clamp(10px, 5cqh, 18px) clamp(10px, 5cqi, 18px);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(97, 218, 251, .34) 0%, rgba(97, 218, 251, .12) 26%, rgba(97, 218, 251, .03) 50%, transparent 72%),
+      #050a0f;
+    color: var(--ink);
+  }
+  .react-shrine::after { background: var(--react); box-shadow: 0 0 12px var(--react); }
+  .r-halo {
+    position: absolute; width: 72%; aspect-ratio: 1; left: 50%; top: 50%; translate: -50% -50%;
+    border-radius: 50%; border: 1px dashed rgba(97, 218, 251, .18); pointer-events: none;
+    animation: rspin 36s linear infinite reverse;
+  }
+  .r-kicker {
+    position: relative; font: 400 9px var(--font-mono); letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(97, 218, 251, .75);
+  }
+  .r-atom {
+    position: relative; display: grid; place-items: center;
+    width: clamp(44px, min(42cqi, 46cqh), 92px); aspect-ratio: 1;
+    transition: scale .5s cubic-bezier(.16, 1, .3, 1);
+  }
+  .r-atom svg {
+    position: relative; width: 100%; height: 100%; overflow: visible; fill: var(--react);
+    animation: rspin 18s linear infinite;
+  }
+  .react-shrine:hover .r-atom { scale: 1.1; }
+  .r-foot { position: relative; display: grid; gap: 2px; }
+  .r-foot strong { font: 600 clamp(14px, 8cqi, 20px) / 1 var(--font-sans); letter-spacing: -.02em; color: #fff; }
+  .r-foot span { font: 300 8px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 217, 177, .6); }
+  @keyframes rspin { to { rotate: 360deg; } }
 
   @media (max-width: 760px) {
+    .stage { padding: 72px 14px calc(84px + env(safe-area-inset-bottom)); }
     .bento {
-      grid-template: repeat(8, 1fr) / 1fr 1fr;
+      grid-template: 1.05fr .95fr 1.15fr 1.45fr 1.15fr 1.05fr / 1fr 1fr;
       grid-template-areas:
         'a a'
         'g h'
         'b d'
         'c c'
         'j f'
-        'e e'
         'e e';
     }
+    .envoy img { object-fit: contain; }
+    .react-shrine { padding: 8px; gap: 4px; }
+    .r-kicker { font-size: 7.5px; letter-spacing: .12em; }
+    .r-atom { width: clamp(28px, 34cqh, 46px); }
+    .r-foot strong { font-size: 13px; }
+    .r-foot span { display: none; }
+    .commits { padding: 10px 12px; gap: 6px; }
+    .gh-main { gap: 6px 18px; }
+    .gh-main b { font-size: clamp(20px, 7vw, 28px); }
+    .gh-sub { font-size: 8px; }
+    .gh-stats { padding-top: 6px; gap: 6px 18px; }
+    .gh-stats dd { font-size: 13px; }
+    .gh-langs, .cal { display: none; }
+    .paper { padding: 10px; }
+    .paper .top { font-size: 8px; gap: 6px; }
+    .paper h3 { font-size: clamp(12px, 3.5vw, 15px); line-height: 1.12; margin-bottom: 4px; }
+    .paper .meta { font-size: 8px; padding-top: 4px; }
   }
   @media (prefers-reduced-motion: reduce) { .gallery { height: 100svh; } .envoy .edge, .paper .glow, .paper .stamp { animation: none; } }
 </style>

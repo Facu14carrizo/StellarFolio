@@ -21,7 +21,7 @@ export async function POST(request) {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       from: 'Contacto Portafolio <contacto@facundocarrizo.dev>',
-      to: 'facundo14carrizo@gmail.com',
+      to: 'facu14carrizo@gmail.com',
       reply_to: email,
       subject: `Nuevo mensaje de ${String(name).slice(0, 100)} (Portafolio)`,
       html: `<div style="font-family:system-ui,sans-serif;padding:24px">

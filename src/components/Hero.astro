@@ -87,7 +87,7 @@ const headline = t('Creo productos inteligentes, del concepto a la producción.'
     const u = -dive.getBoundingClientRect().top / (hero.offsetHeight / 100);
     const clamp = (x: number) => Math.min(Math.max(x, 0), 1);
     shot = clamp(u / 240);
-    fall = clamp((u - 280) / 160);
+    fall = clamp((u - 280) / 168);
     p = Math.min(shot / 0.25, 1);
     sig.style.setProperty('--p', p.toFixed(4));
     scene?.shot(shot);
@@ -177,8 +177,8 @@ const headline = t('Creo productos inteligentes, del concepto a la producción.'
 </script>
 
 <style>
-  /* scroll track: the scene stays pinned for 440svh: camera finds the person, holds, then falls into the hole */
-  .dive { position: relative; height: 540svh; }
+  /* scroll track: the scene stays pinned for 460svh: camera finds the person, holds, then falls into the hole */
+  .dive { position: relative; height: 560svh; }
   .hero {
     position: sticky;
     top: 0;

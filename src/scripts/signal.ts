@@ -90,7 +90,7 @@ export function createSignal(canvas: HTMLCanvasElement) {
     return null;
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const count = innerWidth < 700 ? 12000 : 24000;
+  const count = innerWidth < 700 ? 7000 : 14000;
 
   const r = new Float32Array(count * 4);
   for (let i = 0; i < r.length; i++) r[i] = Math.random();
@@ -118,7 +118,7 @@ export function createSignal(canvas: HTMLCanvasElement) {
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
-    const s = Math.min(devicePixelRatio, 1.5);
+    const s = Math.min(devicePixelRatio, 1.25);
     renderer.setPixelRatio(s);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(s);

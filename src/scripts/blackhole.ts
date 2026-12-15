@@ -11,7 +11,7 @@ const vertexShader = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 
-const MAX_PIXELS = 1.2e6;   // raymarch cost scales with pixels: cap it so 1440p/4K cost the same as 1080p
+const MAX_PIXELS = 8.5e5;   // raymarch cost scales with pixels: cap it so 1440p/4K stay fast without losing visual fidelity
 const FRAME_MS = 1000 / 60;  // cap at 60fps: 144Hz screens would otherwise render 2.4x the work
 
 /** Raymarched black hole. Resolves null when WebGL is unavailable (CSS fallback stays visible). */

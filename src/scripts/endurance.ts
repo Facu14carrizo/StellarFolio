@@ -271,7 +271,7 @@ function buildShip() {
 export function createEndurance(canvas: HTMLCanvasElement) {
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   } catch {
     return null;
   }
@@ -301,9 +301,9 @@ export function createEndurance(canvas: HTMLCanvasElement) {
 
   const uniforms = { uSun: { value: SUN }, uCam: { value: camera.position }, uTime: { value: 0 }, uAtmo: { value: 0 } };
   // 256 segments: the horizon is a huge arc on screen, fewer and its facets show
-  const planet = new Mesh(new SphereGeometry(PR, 256, 128), new ShaderMaterial({ ...planetShader, uniforms }));
+  const planet = new Mesh(new SphereGeometry(PR, 128, 64), new ShaderMaterial({ ...planetShader, uniforms }));
   planet.position.copy(PLANET);
-  const atmo = new Mesh(new SphereGeometry(PR * 1.02, 256, 128), new ShaderMaterial({
+  const atmo = new Mesh(new SphereGeometry(PR * 1.02, 128, 64), new ShaderMaterial({
     ...planetShader, uniforms: { ...uniforms, uAtmo: { value: 1 } },
     side: BackSide, blending: AdditiveBlending, transparent: true, depthWrite: false,
   }));
@@ -328,7 +328,7 @@ export function createEndurance(canvas: HTMLCanvasElement) {
   key.position.copy(ship.position).addScaledVector(SUN, 12);
   key.target = ship;
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 25 });
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
@@ -341,7 +341,7 @@ export function createEndurance(canvas: HTMLCanvasElement) {
   let dist = 11;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
-    const s = Math.min(devicePixelRatio, 1.5);
+    const s = Math.min(devicePixelRatio, 1.25);
     renderer.setPixelRatio(s);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(s);
@@ -349,7 +349,7 @@ export function createEndurance(canvas: HTMLCanvasElement) {
     camera.aspect = w / Math.max(h, 1);
     camera.updateProjectionMatrix();
     dist = 11 + Math.max(0, 1.3 - camera.aspect) * 9; // back off on narrow screens so the ring fits
-    draw(performance.now());
+    if (still) draw(performance.now());
   };
 
   const mouse = new Vector2(), m = new Vector2();
